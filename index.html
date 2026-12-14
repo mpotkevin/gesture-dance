@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>手勢跳舞機-職能治療師鄭凱文</title>
-<meta name="claude:search" content="手勢跳舞機是一個跟著音樂節奏做手部動作的網頁帶動遊戲，提示符號像跳舞機一樣從上往下落，碰到發光判定線時，玩家用左手、右手或雙手做出拍、握拳、切的動作。深色舞台搭配燈光、與拍子同步的背景音樂和動作教學，畫面會依電腦、平板、手機的直橫向自動調整。可以調整速度、動作數量、手部變化、手勢種類、顏色、音樂風格與符號大小，類似節奏遊戲、雙手協調訓練、手指操。">
+<meta name="claude:search" content="手勢跳舞機是一個跟著音樂節奏做手部動作的網頁帶動遊戲，提示符號像跳舞機一樣從上往下落，碰到發光判定線時，玩家用左手、右手或雙手做出拍、握拳、切的動作。首頁是粉紅霓虹地平線與格線舞台，搭配落下符號的示範動畫；遊戲有燈光、與拍子同步的背景音樂和動作教學，畫面會依電腦、平板、手機的直橫向自動調整。可以調整速度、動作數量、手部變化、手勢種類、顏色、音樂風格與符號大小，類似節奏遊戲、雙手協調訓練、手指操。">
 <style>
 :root{color-scheme:dark;--bg:#0b0820;--ink:#1d1636;--acc:#ffb627;--soft:#cfc8f0;--k:1;--f:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -56,39 +56,66 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 @keyframes sS{0%,40%{transform:scale(.5);opacity:.12}58%,74%{transform:scale(1);opacity:.45}100%{transform:scale(.5);opacity:.12}}
 @keyframes bg{0%,54%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.2)}78%{opacity:1;transform:scale(1)}90%,100%{opacity:0}}
 @keyframes rg{0%,55%{opacity:0;transform:scale(.4)}60%{opacity:.9}85%,100%{opacity:0;transform:scale(1.4)}}
-#home{background:radial-gradient(circle at 12% 18%,#3ecf4a40,transparent 34%),radial-gradient(circle at 88% 22%,#36b8f540,transparent 34%),radial-gradient(circle at 50% 110%,#ffb62750,transparent 46%),linear-gradient(#21124f,#0b0820)}
-.hw{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vmin,28px);padding:clamp(14px,3vmin,32px) 16px}
-.hl,.hr{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vmin,22px);text-align:center}
-#home h1{margin:0;font-size:clamp(34px,8.5vmin,96px);line-height:1.05;font-weight:900;letter-spacing:.05em;text-shadow:0 .07em 0 #ff4f8b,0 .14em .3em #0008}
-.sub{font-size:clamp(15px,3vmin,30px);font-weight:700;color:#e8e2ff;margin:0}
-.hands{display:flex;gap:clamp(8px,2vmin,28px)}
-.hd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(15px,2.8vmin,30px);font-weight:900}
-.chips{display:flex;gap:8px;align-items:center;font-size:clamp(15px,2.6vmin,24px);font-weight:800;flex-wrap:wrap;justify-content:center}
+#home{background:linear-gradient(#150a3d 0,#2a0f5c 38%,#4a1580 60%,#ff4f8b 70%,#1a0838 70.25%,#0b0420)}
+.bgf{position:absolute;left:0;right:0;top:0;height:100%;min-height:100%;overflow:hidden;pointer-events:none;background:radial-gradient(1.6px 1.6px at 6% 8%,#fffe,transparent),radial-gradient(1.6px 1.6px at 14% 30%,#fff9,transparent),radial-gradient(1.6px 1.6px at 22% 14%,#fffc,transparent),radial-gradient(1.6px 1.6px at 31% 42%,#fff7,transparent),radial-gradient(1.6px 1.6px at 38% 6%,#fffd,transparent),radial-gradient(1.6px 1.6px at 47% 24%,#fff8,transparent),radial-gradient(1.6px 1.6px at 55% 10%,#fffe,transparent),radial-gradient(1.6px 1.6px at 63% 36%,#fff9,transparent),radial-gradient(1.6px 1.6px at 71% 18%,#fffc,transparent),radial-gradient(1.6px 1.6px at 79% 6%,#fff8,transparent),radial-gradient(1.6px 1.6px at 86% 28%,#fffd,transparent),radial-gradient(1.6px 1.6px at 93% 12%,#fff9,transparent),radial-gradient(1.6px 1.6px at 9% 52%,#fff7,transparent),radial-gradient(1.6px 1.6px at 27% 58%,#fff8,transparent),radial-gradient(1.6px 1.6px at 52% 48%,#fff9,transparent),radial-gradient(1.6px 1.6px at 68% 55%,#fff7,transparent),radial-gradient(1.6px 1.6px at 88% 46%,#fff8,transparent),radial-gradient(1.6px 1.6px at 97% 60%,#fff9,transparent),radial-gradient(1.6px 1.6px at 42% 64%,#fff7,transparent),radial-gradient(1.6px 1.6px at 17% 66%,#fff8,transparent)}
+.bgf::after{content:"";position:absolute;left:0;right:0;top:calc(70% - 70px);height:72px;background:radial-gradient(ellipse 55% 100% at 50% 100%,#ff9ad08c,transparent 70%)}
+.gr{position:absolute;left:-60%;right:-60%;top:70%;height:70%;transform:perspective(45vh) rotateX(62deg);transform-origin:50% 0;background:repeating-linear-gradient(90deg,#ff4f8bb0 0 2px,transparent 2px 9vh),repeating-linear-gradient(0deg,#ff4f8bb0 0 2px,transparent 2px 7vh);animation:grm 1.6s linear infinite}
+@keyframes grm{to{background-position:0 0,0 7vh}}
+.hw{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;gap:5vw;padding:clamp(14px,3vmin,32px) 5vw}
+.hl{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2.4vmin,24px);text-align:left;max-width:54%}
+.hr{display:flex;align-items:center;justify-content:center}
+#home h1{margin:0;font-size:clamp(44px,13.5vmin,150px);line-height:1.06;font-weight:900;letter-spacing:.04em;color:#fff;text-shadow:0 0 2px #ff4f8b,0 0 6px #ff4f8b,0 0 18px #ff4f8b,0 0 42px #ff4f8bb0,.06em .06em 0 #2a0b55}
+.sub{display:inline-block;margin:0;padding:.42em 1em;border-radius:14px;border:4px solid #ff4f8b;background:#140a3acc;box-shadow:0 0 18px #ff4f8b,inset 0 0 14px #ff4f8b55;font-size:clamp(16px,3.2vmin,30px);font-weight:900;color:#fff;text-shadow:0 0 10px #ff4f8b}
+.chips{display:flex;gap:8px;align-items:center;font-size:clamp(15px,2.6vmin,24px);font-weight:800;flex-wrap:wrap}
 #chips{display:flex;gap:8px}
-#chips button{font:inherit;font-weight:900;padding:.4em 1em;border-radius:999px;border:3px solid #ffffff40;background:#2a2160;color:#fff;cursor:pointer;min-height:44px}
-#chips button.sel{background:#fff;color:var(--ink);border-color:#fff}
-.row3{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#chips button{font:inherit;font-weight:900;padding:.4em 1em;border-radius:999px;border:3px solid #ffffff40;background:#1d1150cc;color:#fff;cursor:pointer;min-height:44px}
+#chips button.sel{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 0 14px #ff4f8b}
+.row3{display:flex;gap:12px;flex-wrap:wrap}
 .row3 .big{font-size:clamp(20px,4vmin,40px)}
-#sum{font-size:clamp(13px,2.2vmin,20px);color:var(--soft);margin:0;max-width:40em}
-#fs{background:none;border:2px solid #ffffff40;color:var(--soft);font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+#sum{font-size:clamp(13px,2.1vmin,19px);color:#e3dcff;margin:0;max-width:40em;text-shadow:0 1px 4px #000}
+#fs{background:#1d1150aa;border:2px solid #ffffff40;color:var(--soft);font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.lvw{position:relative;flex:none;width:calc(500px*var(--s,.8));height:calc(600px*var(--s,.8))}
+.lvi{position:absolute;left:0;top:0;width:500px;height:600px;transform:scale(var(--s,.8));transform-origin:0 0}
+.lvp{position:absolute;inset:0;transform:perspective(900px) rotateX(16deg);transform-origin:50% 100%}
+.clip{position:absolute;left:0;right:0;top:4px;bottom:0;overflow:hidden;border-radius:26px}
+.lane2{position:absolute;top:0;width:220px;height:600px;border-radius:26px}
+.fn{position:absolute;top:0;height:96px;display:flex;align-items:center;justify-content:center;gap:10px;border:5px solid #fff;border-radius:22px;font-size:46px;font-weight:900;color:#1d1636;transform:translateY(var(--y));animation:fnf 4s linear infinite;animation-delay:var(--d)}
+.fn svg{width:80px;height:80px;flex:none}
+@keyframes fnf{0%{transform:translateY(-130px);opacity:0}8%{opacity:1}80%{transform:translateY(432px);opacity:1}88%{transform:translateY(468px) scale(1.12);opacity:0}100%{transform:translateY(468px);opacity:0}}
+.jl2{position:absolute;left:-10px;right:-10px;top:476px;height:12px;border-radius:6px;background:#fff;box-shadow:0 0 30px #fff,0 0 60px #fff;animation:jlp 1s ease-out infinite;animation-delay:.2s}
+@keyframes jlp{0%{box-shadow:0 0 50px #fff,0 0 100px #ff9ad0}60%,100%{box-shadow:0 0 22px #fff,0 0 44px #fff}}
+.pf{position:absolute;left:10px;top:500px;font-size:62px;font-weight:900;color:#fff;transform:rotate(-8deg);text-shadow:0 0 0 #1d1636,-4px -4px 0 #1d1636,4px -4px 0 #1d1636,-4px 4px 0 #1d1636,4px 4px 0 #1d1636,0 6px 0 #1d1636,0 0 24px #ff4f8b;animation:pfp 1s infinite;animation-delay:.2s}
+@keyframes pfp{0%{opacity:0;transform:rotate(-8deg) scale(.6)}8%{opacity:1;transform:rotate(-8deg) scale(1.1)}45%{opacity:1;transform:rotate(-8deg) scale(1)}70%,100%{opacity:0;transform:rotate(-8deg) scale(1)}}
+@media (orientation:portrait){
+ .hw{flex-direction:column;gap:clamp(12px,2.4vh,26px);padding-top:max(20px,4vh)}
+ .hl{display:contents}
+ #home h1{order:1;font-size:clamp(40px,12vw,110px);text-align:center}
+ .lb{display:none}
+ .sub{order:2}.hr{order:3}.chips{order:4;justify-content:center}.row3{order:5;justify-content:center}#sum{order:6;text-align:center}#fs{order:7}
+}
 @media (max-width:600px) and (orientation:portrait){
  .row3{display:grid;grid-template-columns:1fr 1fr;width:min(100%,420px)}
  .row3 .big{grid-column:1/-1}
 }
 @media (orientation:landscape) and (max-height:560px){
- .hw{flex-direction:row;justify-content:space-evenly;gap:4vw}
- .hr{gap:12px}
- .row3{flex-direction:column;align-items:stretch;width:min(100%,300px)}
+ .hw{gap:4vw;padding:max(18px,env(safe-area-inset-top)) 4vw 12px}
+ .hl{gap:8px}
+ #home h1{font-size:clamp(30px,12vh,72px)}
+ .sub{font-size:16px;border-width:3px}
+ .btn{min-height:44px}
+ #sum{font-size:12px}
+ .row3{gap:8px;flex-wrap:nowrap}
+ .row3 .btn{font-size:15px;padding:.45em .85em}
+ .row3 .big{font-size:17px}
+ #fs{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));font-size:12px;min-height:30px;padding:4px 10px}
 }
 </style>
 <section id="home" class="scr on">
+<div class="bgf"><i class="gr"></i></div>
 <div class="hw">
 <div class="hl">
-<h1>手勢跳舞機</h1>
-<p class="sub">看符號、跟節奏，用手 拍・握拳・切！</p>
-<div class="hands" id="homeHands"></div>
-</div>
-<div class="hr">
+<h1>手勢<br class="lb">跳舞機</h1>
+<p class="sub">三種手勢，跟著節奏動</p>
 <div class="chips"><span>難度</span><span id="chips"></span></div>
 <div class="row3">
 <button class="btn big" data-go="start">開始遊戲</button>
@@ -98,6 +125,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 <p id="sum"></p>
 <button id="fs">全螢幕</button>
 </div>
+<div class="hr"><div class="lvw"><div class="lvi" id="lvi"></div></div></div>
 </div>
 </section>
 
@@ -320,6 +348,8 @@ function fit(){
   const vw=innerWidth,vh=innerHeight,short=vw>vh&&vh<=560;
   const k=Math.max(.34,Math.min(1,(vw*(short?.46:.92))/790,(vh*(short?.42:.27))/250));
   document.documentElement.style.setProperty('--k',k.toFixed(3));
+  const sP=vh>vw,sv=sP?Math.min(vh*.3/600,vw*.62/500):short?Math.min(vh*.8/600,vw*.4/500):Math.min(vh*.66/600,vw*.38/500);
+  document.documentElement.style.setProperty('--s',Math.max(.2,Math.min(1.25,sv)).toFixed(3));
 }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 
@@ -329,7 +359,10 @@ function show(id){scr=id;$$('.scr').forEach(e=>e.classList.toggle('on',e.id===id
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;ensureAudio();const g=b.dataset.go;if(g==='start')startGame();else{if(g==='home')quitGame();show(g)}});
 
 function renderHome(){
-  $('#homeHands').innerHTML=GS.map((g,i)=>`<div class="hd"><div class="scw d${i+1}">${scene(g)}</div>${NM[g]}</div>`).join('');
+  if(!$('#lvi').firstChild){const c=['#3ecf4a','#36b8f5','#ffb627'],fn=(x,w,col,ic,lab,y,d)=>`<div class="fn" style="left:${x}px;width:${w}px;background:${col};box-shadow:0 0 30px ${col};--y:${y}px;--d:${d}s">${ic}<span>${lab}</span></div>`;
+    $('#lvi').innerHTML=`<div class="lvp"><div class="lane2" style="left:20px;background:linear-gradient(#3ecf4a00,#3ecf4a55);border:4px solid #3ecf4a88"></div><div class="lane2" style="left:260px;background:linear-gradient(#36b8f500,#36b8f555);border:4px solid #36b8f588"></div>
+    <div class="clip">${fn(27,206,c[0],svg('pat',80,false,true),'拍',10,0)}${fn(267,206,c[1],svg('fist',80),'拳',125,-1)}${fn(27,446,c[2],svg('chop',80,false,true)+'<span>雙手切</span>'+svg('chop',80),'',245,-2).replace('<span></span>','')}${fn(267,206,c[1],svg('pat',80),'拍',386,-3)}</div>
+    <div class="jl2"></div></div><div class="pf">Perfect!</div>`}
   $('#chips').innerHTML=['easy','std','hard'].map(p=>`<button data-p="${p}" class="${S.level===p?'sel':''}">${PNAME[p]}</button>`).join(' ');
   $('#sum').innerHTML=['目前：'+PNAME[S.level],'速度 '+S.bpm+' 拍/分',S.count+' 個動作',S.gest.map(g=>NM[g]).join('、'),'音樂：'+(STY[S.style]?STY[S.style].name:'不用音樂')].map(t=>`<span style="white-space:nowrap">${t}</span>`).join('｜');
 }
