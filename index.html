@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手勢跳舞機-職能治療師鄭凱文</title>
+<meta name="claude:search" content="手勢跳舞機是一個跟著音樂節奏做手部動作的網頁帶動遊戲，提示符號像跳舞機一樣從上往下落，碰到發光判定線時，玩家用左手、右手或雙手做出拍、握拳、切的動作。深色舞台搭配燈光、與拍子同步的背景音樂和動作教學，畫面會依電腦、平板、手機的直橫向自動調整。可以調整速度、動作數量、手部變化、手勢種類、顏色、音樂風格與符號大小，類似節奏遊戲、雙手協調訓練、手指操。">
+<style>
+:root{color-scheme:dark;--bg:#0b0820;--ink:#1d1636;--acc:#ffb627;--soft:#cfc8f0;--k:1;--f:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:var(--f);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+#box{flex:1;position:relative;min-height:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+#cv{position:absolute;left:0;top:0}
+footer{flex:none;text-align:center;font-size:12px;line-height:1.4;padding:4px 8px max(4px,env(safe-area-inset-bottom));color:var(--soft);background:var(--bg)}
+footer a{color:#ffd166;font-weight:700}
+.scr{position:absolute;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.scr.on{display:block}
+.btn{font:inherit;font-weight:900;font-size:clamp(17px,3.1vmin,28px);line-height:1.2;border:0;border-radius:16px;padding:.65em 1.3em;min-height:48px;cursor:pointer;color:var(--ink);background:var(--acc);box-shadow:0 5px 0 #b86f00;transition:transform .08s;white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b86f00}
+.btn.w{background:#fff;box-shadow:0 5px 0 #a9a3c9}
+.btn.g{background:#2c2361;color:#fff;box-shadow:0 5px 0 #0e0a26}
+.btn.s{font-size:clamp(15px,2.4vmin,20px);padding:.5em 1em;min-height:42px;border-radius:12px}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.scw{position:relative;flex:none;width:calc(240px*var(--k));height:calc(220px*var(--k))}
+.scw>.scene{position:absolute;left:0;top:0;transform:scale(var(--k));transform-origin:0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="box">
+<div id="stage"><canvas id="cv"></canvas></div>
+
+<style>
+.scene{position:relative;width:240px;height:220px;overflow:hidden;border-radius:24px;background:#ffffff14;flex:none}
+.scene>*{position:absolute}
+.scene svg{display:block;width:100%;height:100%}
+.s-pat .tbl{inset:8px;border-radius:18px;background:repeating-linear-gradient(172deg,#c98f5c 0 20px,#bd8150 20px 24px)}
+.s-pat .hn,.s-pat .sh{left:25px;top:15px;width:190px;height:190px}
+.s-pat .sh{filter:brightness(0) blur(5px);opacity:.3;animation:pS 1.4s infinite}
+.s-pat .hn{animation:pH 1.4s infinite}
+.side-s .tbl{left:0;right:0;bottom:0;height:54px;background:linear-gradient(#dba36e 0 24px,#9c6538 24px)}
+.side-s .hn{left:-6px;width:200px;height:200px;transform-origin:0 60%;animation:sH 1.4s infinite}
+.s-chop .hn{top:12px}.s-fist .hn{top:-14px}
+.s-fist .hn svg{transform:rotate(90deg) scaleX(-1)}
+.side-s .sh{left:62px;top:160px;width:120px;height:14px;border-radius:50%;background:#000;filter:blur(3px);animation:sS 1.4s infinite}
+.rp{width:150px;height:40px;border:5px solid #fff;border-radius:50%;opacity:0;animation:rg 1.4s infinite}
+.s-pat .rp{left:45px;top:150px}.side-s .rp{left:40px;top:146px}
+.bang{right:12px;top:8px;font-size:40px;font-weight:900;color:#fff;text-shadow:0 3px 0 #1d1636,0 0 14px #ffb627;opacity:0;animation:bg 1.4s infinite}
+.d2 .scene>*{animation-delay:.45s!important}.d3 .scene>*{animation-delay:.9s!important}
+@keyframes pH{0%,40%{transform:scale(1.18) translateY(-8px)}58%{transform:scale(.97)}64%,74%{transform:scale(1)}100%{transform:scale(1.18) translateY(-8px)}}
+@keyframes pS{0%,40%{transform:translate(18px,24px) scale(1.06);opacity:.16}58%,74%{transform:translate(3px,4px);opacity:.4}100%{transform:translate(18px,24px) scale(1.06);opacity:.16}}
+@keyframes sH{0%,40%{transform:translateY(-46px) rotate(-12deg)}58%{transform:translateY(2px) rotate(1deg)}64%,74%{transform:none}100%{transform:translateY(-46px) rotate(-12deg)}}
+@keyframes sS{0%,40%{transform:scale(.5);opacity:.12}58%,74%{transform:scale(1);opacity:.45}100%{transform:scale(.5);opacity:.12}}
+@keyframes bg{0%,54%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.2)}78%{opacity:1;transform:scale(1)}90%,100%{opacity:0}}
+@keyframes rg{0%,55%{opacity:0;transform:scale(.4)}60%{opacity:.9}85%,100%{opacity:0;transform:scale(1.4)}}
+#home{background:radial-gradient(circle at 12% 18%,#3ecf4a40,transparent 34%),radial-gradient(circle at 88% 22%,#36b8f540,transparent 34%),radial-gradient(circle at 50% 110%,#ffb62750,transparent 46%),linear-gradient(#21124f,#0b0820)}
+.hw{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vmin,28px);padding:clamp(14px,3vmin,32px) 16px}
+.hl,.hr{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vmin,22px);text-align:center}
+#home h1{margin:0;font-size:clamp(34px,8.5vmin,96px);line-height:1.05;font-weight:900;letter-spacing:.05em;text-shadow:0 .07em 0 #ff4f8b,0 .14em .3em #0008}
+.sub{font-size:clamp(15px,3vmin,30px);font-weight:700;color:#e8e2ff;margin:0}
+.hands{display:flex;gap:clamp(8px,2vmin,28px)}
+.hd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(15px,2.8vmin,30px);font-weight:900}
+.chips{display:flex;gap:8px;align-items:center;font-size:clamp(15px,2.6vmin,24px);font-weight:800;flex-wrap:wrap;justify-content:center}
+#chips{display:flex;gap:8px}
+#chips button{font:inherit;font-weight:900;padding:.4em 1em;border-radius:999px;border:3px solid #ffffff40;background:#2a2160;color:#fff;cursor:pointer;min-height:44px}
+#chips button.sel{background:#fff;color:var(--ink);border-color:#fff}
+.row3{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.row3 .big{font-size:clamp(20px,4vmin,40px)}
+#sum{font-size:clamp(13px,2.2vmin,20px);color:var(--soft);margin:0;max-width:40em}
+#fs{background:none;border:2px solid #ffffff40;color:var(--soft);font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+@media (max-width:600px) and (orientation:portrait){
+ .row3{display:grid;grid-template-columns:1fr 1fr;width:min(100%,420px)}
+ .row3 .big{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .hw{flex-direction:row;justify-content:space-evenly;gap:4vw}
+ .hr{gap:12px}
+ .row3{flex-direction:column;align-items:stretch;width:min(100%,300px)}
+}
+</style>
+<section id="home" class="scr on">
+<div class="hw">
+<div class="hl">
+<h1>手勢跳舞機</h1>
+<p class="sub">看符號、跟節奏，用手 拍・握拳・切！</p>
+<div class="hands" id="homeHands"></div>
+</div>
+<div class="hr">
+<div class="chips"><span>難度</span><span id="chips"></span></div>
+<div class="row3">
+<button class="btn big" data-go="start">開始遊戲</button>
+<button class="btn w" data-go="learn">動作教學</button>
+<button class="btn w" data-go="set">設定</button>
+</div>
+<p id="sum"></p>
+<button id="fs">全螢幕</button>
+</div>
+</div>
+</section>
+
+<style>
+#learn,#set{background:linear-gradient(#21124f,#0b0820)}
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(14px,3vw,40px);background:#1a0f45f2;border-bottom:2px solid #ffffff18}
+.top h2{margin:0;font-size:clamp(22px,4.2vmin,40px);font-weight:900;white-space:nowrap}
+.top .act{display:flex;gap:10px}
+.wrap{padding:clamp(14px,3vmin,30px) clamp(14px,3vw,40px) 40px;max-width:1240px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#ffffff0f;border:3px solid #ffffff22;border-radius:22px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card .scw{--k:.9}
+.card h3{margin:10px 0 6px;font-size:clamp(26px,4.5vmin,44px);font-weight:900;color:#ffd166}
+.card ol{margin:0;padding-left:1.4em;text-align:left;font-size:clamp(15px,2.3vmin,20px);line-height:1.55}
+.tip{margin:16px 0 0;font-size:clamp(15px,2.3vmin,20px);color:#ffd166;font-weight:700;text-align:center}
+.h3{font-size:clamp(20px,3.4vmin,32px);font-weight:900;margin:30px 0 14px}
+.how{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.mini{position:relative;width:240px;height:300px;flex:none;border-radius:20px;background:#ffffff0a;border:3px solid #ffffff22;overflow:hidden;margin:0 auto}
+.ln{position:absolute;top:14px;bottom:60px;width:90px;border-radius:14px}
+.mini .ln:nth-child(1){left:22px;background:linear-gradient(#3ecf4a00,#3ecf4a44)}
+.mini .ln:nth-child(2){right:22px;background:linear-gradient(#36b8f500,#36b8f544)}
+.jl{position:absolute;left:14px;right:14px;top:196px;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 18px #fff}
+.fall{position:absolute;left:26px;top:0;animation:fall 2.4s linear infinite}
+.fall .nb{width:82px;height:62px}
+.fall .nb svg{width:52px;height:52px}
+@keyframes fall{0%{transform:translateY(-70px);opacity:0}15%{opacity:1}80%{transform:translateY(168px);opacity:1}88%{transform:translateY(178px) scale(1.25);opacity:0}100%{opacity:0}}
+.mini b{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:16px}
+.leg{flex:1 1 320px;display:grid;grid-template-columns:auto 1fr;gap:14px 16px;align-items:center;font-size:clamp(15px,2.3vmin,20px);font-weight:700}
+.nb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:64px;width:128px;border-radius:16px;border:3px solid #fff;font-size:28px;font-weight:900;color:var(--ink);flex:none}
+.nb svg{width:56px;height:56px;flex:none}
+.nb.wd{width:262px}
+.pair{display:flex;gap:6px}
+.leg small{display:block;font-size:.85em;color:var(--soft);font-weight:500}
+.side{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:24px;font-size:clamp(15px,2.3vmin,20px);line-height:1.55}
+.side .scw{--k:.6}
+.side div{flex:1 1 240px}
+.end{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:30px}
+@media (max-width:560px){.leg{grid-template-columns:1fr;gap:6px}.leg>div{margin-bottom:10px}}
+</style>
+<section id="learn" class="scr">
+<div class="top"><h2>動作教學</h2><button class="btn s" data-go="start">開始遊戲</button></div>
+<div class="wrap">
+<div class="cards" id="cards"></div>
+<p class="tip">動作輕輕做就好，不用用力敲桌子喔！</p>
+<div class="h3">畫面怎麼看？</div>
+<div class="how">
+<div class="mini"><div class="ln"></div><div class="ln"></div><div class="jl"></div><div class="fall" id="fallNote"></div><b>碰到發光的線 ➜ 做動作！</b></div>
+<div class="leg" id="legend"></div>
+</div>
+<div class="side" id="sideTip"></div>
+<div class="end"><button class="btn" data-go="start">開始遊戲</button><button class="btn w" data-go="home">回首頁</button></div>
+</div>
+</section>
+
+<style>
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff18}
+.lab{font-size:clamp(16px,2.5vmin,22px);font-weight:900}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:clamp(15px,2.3vmin,19px);font-weight:800;padding:6px 14px;border-radius:12px;border:3px solid #ffffff33;background:#2a2160;color:#fff;min-height:46px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.seg button.sel{background:var(--acc);color:var(--ink);border-color:#fff}
+.seg svg{width:34px;height:34px}
+.sw{display:inline-flex;gap:3px}.sw i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.hint{font-size:clamp(13px,2vmin,16px);color:var(--soft);margin-top:6px;line-height:1.45}
+.rng{display:flex;align-items:center;gap:10px}
+.rng b{font-size:clamp(16px,2.4vmin,20px);min-width:5.6em;white-space:nowrap}
+.pm{font:inherit;font-size:24px;font-weight:900;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:var(--ink);cursor:pointer;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:60px;max-width:360px;height:12px;border-radius:6px;background:#ffffff33;outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--acc);border:4px solid #fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--acc);border:4px solid #fff;cursor:pointer}
+.cols{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.cols label{display:flex;align-items:center;gap:8px;font-size:clamp(15px,2.3vmin,19px);font-weight:800}
+input[type=color]{width:56px;height:44px;border:3px solid #fff;border-radius:12px;background:none;padding:2px;cursor:pointer}
+@media (max-width:700px){.row{grid-template-columns:1fr;gap:8px}}
+</style>
+<section id="set" class="scr">
+<div class="top"><h2>設定</h2><div class="act"><button class="btn w s" id="reset">恢復預設</button><button class="btn s" data-go="home">完成</button></div></div>
+<div class="wrap" id="setBody"></div>
+</section>
+
+<style>
+#game{overflow:hidden;pointer-events:none}
+#game .btn,#game .ov.on{pointer-events:auto}
+#pb{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));min-height:40px;padding:.35em .9em;font-size:clamp(14px,2.2vmin,20px);box-shadow:0 4px 0 #a9a3c9}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vmin,26px);padding:20px;background:#08051ad6;text-align:center;overflow-y:auto}
+.ov.on{display:flex}
+.ov h2{margin:0;font-size:clamp(36px,9vmin,104px);font-weight:900;line-height:1.05}
+.ov p{margin:0;font-size:clamp(17px,3.6vmin,36px);font-weight:700}
+.ov .sm{font-size:clamp(14px,2.6vmin,24px);color:var(--soft);font-weight:500}
+@media (max-width:600px) and (orientation:portrait){.ov .row3{display:flex;flex-direction:column;align-items:stretch;width:min(100%,320px)}}
+</style>
+<section id="game" class="scr">
+<button id="pb" class="btn w s">暫停</button>
+<div id="pause" class="ov">
+<h2>暫停中</h2>
+<div class="row3"><button class="btn" id="resume">繼續</button><button class="btn w" id="again1">重新開始</button><button class="btn g" data-go="home">回首頁</button></div>
+</div>
+<div id="end" class="ov">
+<h2 id="endT" style="color:#ffd166">完成！</h2>
+<p id="endP"></p>
+<p class="sm" id="endS"></p>
+<div class="row3"><button class="btn" id="again2">再玩一次</button><button class="btn w" data-go="set">調整設定</button><button class="btn g" data-go="home">回首頁</button></div>
+</div>
+</section>
+
+</div>
+<footer>設計：<a href="https://www.facebook.com/mpotkevin" target="_blank" rel="noopener">職能治療師 - 鄭凱文</a></footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const F='"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif';
+const INK='#1d1636', SKIN='#fde0c2', LINE='#4b3a35', NAIL='#f4c6a2';
+const NM={pat:'拍',fist:'握拳',chop:'切'}, SH={pat:'拍',fist:'拳',chop:'切'}, BANG={pat:'啪！',fist:'咚！',chop:'切！'};
+const GS=['pat','fist','chop'];
+// illustrations of a RIGHT hand (mirror = left hand)
+const SHADE='#f4c7a1';
+const PAT='M86 238C84 214 78 196 76 182C64 172 46 152 36 136C28 124 31 110 42 107C52 104 59 112 66 122C68 126 70 132 72 138L72 70C72 58 79 52 86 52C93 52 100 58 100 68L100 54C100 42 107 36 115 36C123 36 130 42 130 54L130 64C130 54 137 48 144 48C151 48 158 54 158 64L158 96C158 86 164 80 170 80C177 80 182 86 182 96L182 150C182 176 176 196 168 210L164 238Z';
+const nail=(x,y,w,h,n)=>`<path d="M${x} ${y+h*.45}C${x} ${y} ${x+w} ${y} ${x+w} ${y+h*.45}L${x+w} ${y+h}C${x+w*.66} ${y+h*1.12} ${x+w*.34} ${y+h*1.12} ${x} ${y+h}Z" fill="${n}" stroke-width="3"/>`;
+const ART={
+pat:n=>`<path d="${PAT}"/>
+<path d="M168 210C176 196 182 176 182 150L182 100C176 130 172 170 164 190C160 200 154 210 148 216Z" fill="${n===NAIL?SHADE:n}" stroke="none"/>
+<path d="${PAT}" fill="none"/>
+<path d="M100 68L100 132M130 64L130 128M158 96L158 136" fill="none" stroke-width="4"/>${nail(78,58,16,16,n)}${nail(107,42,16,16,n)}${nail(136,54,15,16,n)}${nail(164,86,12,13,n)}
+<path d="M34 116C36 111 41 110 45 113L48 120C44 122 38 121 34 116Z" fill="${n}" stroke-width="3"/>
+<g fill="none" stroke-width="3"><path d="M79 93q7 3 14 0M80 98q6 2 12 0M108 80q7 3 14 0M109 85q6 2 12 0M137 90q7 3 14 0M138 95q6 2 12 0M164 114q6 3 12 0"/>
+<path d="M77 146q9-6 18 0M106 142q9-6 18 0M135 144q9-6 18 0M162 150q7-5 14 0M58 140q6-1 10 6" opacity=".7"/>
+<path d="M92 164L98 206M116 160L118 206M142 162L138 206" stroke-width="2.5" opacity=".3"/></g>`,
+fist:n=>`<g transform="translate(240 0) scale(-1 1)"><path d="M62 238L60 214C44 196 26 168 24 140C22 108 36 70 70 48L120 42L200 74C214 120 206 172 192 196L180 214L178 238Z"/>
+<path d="M192 196C206 172 214 140 208 108L200 110C202 150 192 180 172 206L180 214Z" fill="${n===NAIL?SHADE:n}" stroke="none"/>
+<path d="M62 238L60 214C44 196 26 168 24 140C22 108 36 70 70 48L120 42L200 74C214 120 206 172 192 196L180 214L178 238" fill="none"/>
+<rect x="180" y="60" width="34" height="70" rx="17" transform="rotate(-2 197 95)"/>
+<rect x="152" y="36" width="40" height="86" rx="20" transform="rotate(-4 172 79)"/>
+<rect x="112" y="18" width="44" height="94" rx="22" transform="rotate(-6 134 65)"/>
+<rect x="74" y="10" width="44" height="86" rx="22" transform="rotate(-8 96 53)"/>
+<path d="M26 132C26 100 48 84 74 84C98 84 114 88 124 96C132 103 128 115 118 117L86 119C78 120 76 128 80 140C60 150 36 150 26 132Z"/>
+<path d="M110 92C120 92 126 98 126 104C126 110 120 113 112 112Z" fill="${n}" stroke-width="3"/>
+<g fill="none"><path d="M80 138C92 150 104 168 112 198" stroke-width="5"/><path d="M134 168q10 6 22 2" stroke-width="3" opacity=".5"/></g></g>`,
+chop:n=>`<path d="M98 240L100 198L150 198L150 240Z"/>
+<path d="M100 198C96 170 96 140 98 110L98 62C98 50 104 44 111 44C116 44 119 47 120 50C121 40 126 34 132 34C139 34 144 40 144 50L144 52C148 50 154 54 154 62L154 70C158 72 162 78 162 86L162 120C162 150 156 176 150 198Z"/>
+<path d="M150 198C156 176 162 150 162 120L162 90C158 110 154 160 144 196Z" fill="${n===NAIL?SHADE:n}" stroke="none"/>
+<path d="M100 198C96 170 96 140 98 110L98 62C98 50 104 44 111 44C116 44 119 47 120 50C121 40 126 34 132 34C139 34 144 40 144 50L144 52C148 50 154 54 154 62L154 70C158 72 162 78 162 86L162 120C162 150 156 176 150 198" fill="none"/>
+<g fill="none"><path d="M120 50L122 128M144 52L144 126M154 70L154 130" stroke-width="4"/>
+<path d="M104 90q7 3 13 0M126 80q7 3 13 0M146 92q4 2 7 0M156 104q3 2 5 0M102 134q10-5 18 0M124 130q10-5 18 0M146 134q6-4 12 0" stroke-width="3" opacity=".7"/>
+<path d="M104 204q23 6 44 0" stroke-width="2.5" opacity=".4"/></g>
+${nail(102,50,14,14,n)}${nail(125,40,15,14,n)}
+<path d="M101 196C86 186 78 168 80 140C81 124 86 112 94 110C102 108 106 116 104 128L102 168Z"/>
+<path d="M86 122C88 114 96 112 99 118L98 128C94 130 88 128 86 122Z" fill="${n}" stroke-width="3"/>`
+};
+const svg=(g,sz=240,sh=false,mir=false)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 240 240"${mir?' style="transform:scaleX(-1)"':''}>${sh?'<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>':''}<g${sh?' filter="url(#b)"':''} fill="${sh?'#000':SKIN}" stroke="${sh?'#000':LINE}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${ART[g](sh?'#000':NAIL)}</g></svg>`;
+const scene=(g,cls='')=>`<div class="scene ${g!=='fist'?'s-pat':'side-s s-'+g} ${cls}"><div class="tbl"></div><div class="sh">${g!=='fist'?svg(g):''}</div><div class="rp"></div><div class="hn">${svg(g)}</div><b class="bang">${BANG[g]}</b></div>`;
+const IMC={};
+const img=(g,sh)=>{const k=g+!!sh;let i=IMC[k];if(!i){i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(g,240,sh));IMC[k]=i}return i.complete&&i.naturalWidth?i:null};
+
+const THEMES={classic:['經典',['#3ecf4a','#36b8f5','#ffb627']],pop:['繽紛',['#ff5a5f','#3a86ff','#ffbe0b']],hc:['高對比',['#ffe600','#00e5ff','#ff4fd8']],cb:['色弱友善',['#e69f00','#0072b2','#f0e442']]};
+const PRE={easy:{bpm:40,count:12,hands:1,gest:['pat','fist'],preview:3},std:{bpm:55,count:20,hands:3,gest:['pat','fist'],preview:4},hard:{bpm:75,count:30,hands:4,gest:['pat','fist','chop'],preview:4}};
+const PNAME={easy:'入門',std:'標準',hard:'挑戰',custom:'自訂'};
+const DEF=()=>({level:'std',...PRE.std,gest:PRE.std.gest.slice(),theme:'classic',colors:THEMES.classic[1].slice(),size:1,sides:true,sound:true,music:true,style:'pop',mvol:2,text:true,fx:true});
+let S=DEF();
+try{const o=JSON.parse(localStorage.getItem('gdance1')||'null');if(o)Object.assign(S,o)}catch(e){}
+if(!Array.isArray(S.gest)||!S.gest.length)S.gest=['pat'];
+if(S.music===false){S.style='none';S.music=true}
+const save=()=>{try{localStorage.setItem('gdance1',JSON.stringify(S))}catch(e){}};
+const applyPreset=p=>{Object.assign(S,PRE[p],{gest:PRE[p].gest.slice(),level:p});save()};
+
+/* ---------- layout ---------- */
+const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d');
+let K=1,W=1600,H=900,PORT=false;
+function fit(){
+  const b=$('#box'),bw=b.clientWidth,bh=b.clientHeight,a=bw/Math.max(1,bh);
+  PORT=a<1;
+  if(PORT){W=900;H=Math.round(Math.min(2000,Math.max(1100,900/a)))}else{H=900;W=Math.round(Math.min(2100,Math.max(1200,900*a)))}
+  const s=Math.min(bw/W,bh/H);
+  stage.style.width=cv.style.width=W+'px';stage.style.height=cv.style.height=H+'px';
+  stage.style.transform=`translate(${(bw-W*s)/2}px,${(bh-H*s)/2}px) scale(${s})`;
+  const d=Math.min(2,window.devicePixelRatio||1);K=s*d;
+  cv.width=Math.round(W*K);cv.height=Math.round(H*K);
+  const vw=innerWidth,vh=innerHeight,short=vw>vh&&vh<=560;
+  const k=Math.max(.34,Math.min(1,(vw*(short?.46:.92))/790,(vh*(short?.42:.27))/250));
+  document.documentElement.style.setProperty('--k',k.toFixed(3));
+}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+
+/* ---------- screens ---------- */
+let scr='home';
+function show(id){scr=id;$$('.scr').forEach(e=>e.classList.toggle('on',e.id===id));if(id==='home')renderHome();if(id==='set')renderSet();if(id==='learn')renderLearn();const el=$('#'+id);if(el)el.scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;ensureAudio();const g=b.dataset.go;if(g==='start')startGame();else{if(g==='home')quitGame();show(g)}});
+
+function renderHome(){
+  $('#homeHands').innerHTML=GS.map((g,i)=>`<div class="hd"><div class="scw d${i+1}">${scene(g)}</div>${NM[g]}</div>`).join('');
+  $('#chips').innerHTML=['easy','std','hard'].map(p=>`<button data-p="${p}" class="${S.level===p?'sel':''}">${PNAME[p]}</button>`).join(' ');
+  $('#sum').innerHTML=['目前：'+PNAME[S.level],'速度 '+S.bpm+' 拍/分',S.count+' 個動作',S.gest.map(g=>NM[g]).join('、'),'音樂：'+(STY[S.style]?STY[S.style].name:'不用音樂')].map(t=>`<span style="white-space:nowrap">${t}</span>`).join('｜');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){applyPreset(b.dataset.p);renderHome()}});
+
+const fsb=$('#fs');
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))fsb.style.display='none';
+fsb.onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=document.documentElement;await (r.requestFullscreen||r.webkitRequestFullscreen).call(r);}}catch(e){}};
+
+/* ---------- learn ---------- */
+const nb=(col,icons,label,wide)=>`<span class="nb${wide?' wd':''}" style="background:${col}">${icons.map(([g,m])=>svg(g,96,false,m)).join('')}${label?`<span>${label}</span>`:''}</span>`;
+function renderLearn(){
+  const D={pat:['手掌張開，五指併攏','手心朝下，平平的','整個手掌拍在桌面上'],fist:['四指彎起來握緊','大拇指包在外面','小指那一側朝下，敲桌面'],chop:['手掌立起來，像一把刀','手指朝前、併攏，大拇指靠旁邊','用小指那一側往下切']};
+  $('#cards').innerHTML=GS.map((g,i)=>`<div class="card"><div class="scw">${scene(g)}</div><h3>${NM[g]}</h3><ol>${D[g].map(t=>`<li>${t}</li>`).join('')}</ol></div>`).join('');
+  const c=S.colors;
+  $('#fallNote').innerHTML=nb(c[0],[['pat',true]],'');
+  $('#legend').innerHTML=
+   `${nb(c[0],[['pat',true]],'拍')}<div>左邊的顏色 ＝ <b style="color:${c[0]}">左手</b>做<small>例如：左手拍</small></div>`+
+   `${nb(c[1],[['fist',false]],'拳')}<div>右邊的顏色 ＝ <b style="color:${c[1]}">右手</b>做<small>例如：右手握拳</small></div>`+
+   `${nb(c[2],[['chop',true],['chop',false]],'雙手切',true)}<div>橫跨兩邊的長條 ＝ <b style="color:${c[2]}">雙手一起</b>做</div>`+
+   `<span class="pair">${nb(c[0],[['pat',true]],'拍')}${nb(c[1],[['chop',false]],'切')}</span><div>左右同時出現不同符號<small>＝ 左右手同時做不同動作（進階）</small></div>`;
+  $('#sideTip').innerHTML=`<div class="scw">${scene('fist')}</div><div>遊戲時，<b>畫面兩旁（直向時在上方）的大手</b>會提醒下一個動作。<br><b style="color:#ffd166">亮起來的那隻手</b>就是下一個要做的！</div>`;
+}
+
+/* ---------- settings ---------- */
+const RF={bpm:v=>v+' 拍/分',count:v=>v+' 個',preview:v=>v+' 個'};
+const seg=(k,lab,opts,hint)=>`<div class="row"><div class="lab">${lab}</div><div><div class="seg">${opts.map(([v,t])=>`<button data-k="${k}" data-v='${JSON.stringify(v)}' class="${JSON.stringify(S[k])===JSON.stringify(v)?'sel':''}">${t}</button>`).join('')}</div>${hint?`<div class="hint">${hint}</div>`:''}</div></div>`;
+const rng=(k,lab,mn,mx,st,hint)=>`<div class="row"><div class="lab">${lab}</div><div><div class="rng"><button class="pm" data-r="${k}" data-d="${-st}" aria-label="減少">－</button><input type="range" id="r_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k]}"><button class="pm" data-r="${k}" data-d="${st}" aria-label="增加">＋</button><b id="v_${k}">${RF[k](S[k])}</b></div>${hint?`<div class="hint">${hint}</div>`:''}</div></div>`;
+const OF=[[true,'開'],[false,'關']];
+function renderSet(){
+  $('#setBody').innerHTML=
+   seg('level','快速難度',[['easy','入門'],['std','標準'],['hard','挑戰']],'一鍵套用速度、數量、手部變化與手勢')+
+   rng('bpm','速度',30,120,5,'數字越小越慢；長者建議從 40 開始')+
+   rng('count','動作數量',10,60,2)+
+   seg('hands','手部變化',[[1,'左右輪流'],[2,'單手隨機'],[3,'加入雙手'],[4,'左右不同']],'1 左右手輪流　2 左或右隨機　3 會出現雙手一起　4 左右手同時做不同動作')+
+   `<div class="row"><div class="lab">手勢種類</div><div><div class="seg">${GS.map(g=>`<button data-g="${g}" class="${S.gest.includes(g)?'sel':''}">${svg(g,56)}${NM[g]}</button>`).join('')}</div><div class="hint">可複選，至少選一種</div></div></div>`+
+   `<div class="row"><div class="lab">顏色主題</div><div><div class="seg">${Object.entries(THEMES).map(([id,[n,c]])=>`<button data-k="theme" data-v='"${id}"' class="${S.theme===id?'sel':''}"><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${n}</button>`).join('')}</div>
+    <div class="cols" style="margin-top:18px">${['左手','右手','雙手'].map((n,i)=>`<label>${n}<input type="color" data-c="${i}" value="${S.colors[i]}"></label>`).join('')}</div></div></div>`+
+   rng('preview','提前看到',2,6,1,'畫面上同時看得到幾個落下的符號；越少越簡單')+
+   seg('sides','兩旁示意圖',[[true,'顯示'],[false,'隱藏']],'隱藏後中間的題目區會放大，更專注在遊戲上')+
+   seg('size','符號大小',[[0,'中'],[1,'大'],[2,'特大']])+
+   seg('style','背景音樂',[['pop','輕快流行'],['old','懷舊老歌'],['edm','電子舞曲'],['none','不用音樂']],'音樂會跟著「速度」一起變快變慢，每個動作都剛好落在鼓聲上')+
+   seg('mvol','音樂音量',[[1,'小'],[2,'中'],[3,'大']])+
+   seg('sound','動作音效',OF,'做動作時的「啪、咚、咻」聲')+
+   seg('text','符號上的文字',OF)+
+   seg('fx','畫面特效',[[true,'完整'],[false,'簡單']],'選「簡單」會關掉燈光、閃爍與粒子，適合容易頭暈的人');
+}
+const CUSTOM=['bpm','count','hands','preview'];
+function setRange(k,v){S[k]=v;$('#r_'+k).value=v;$('#v_'+k).textContent=RF[k](v);S.level='custom';save();$$('[data-k="level"]').forEach(b=>b.classList.remove('sel'))}
+$('#set').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const k=b.dataset.k,v=JSON.parse(b.dataset.v);
+    if(k==='level')applyPreset(v);else{S[k]=v;if(k==='theme')S.colors=THEMES[v][1].slice();if(CUSTOM.includes(k))S.level='custom';save()}
+    renderSet();
+  }else if(b.dataset.g){const g=b.dataset.g;if(S.gest.includes(g)){if(S.gest.length>1)S.gest=S.gest.filter(x=>x!==g)}else S.gest=GS.filter(x=>x===g||S.gest.includes(x));S.level='custom';save();renderSet()}
+  else if(b.dataset.r){const k=b.dataset.r,i=$('#r_'+k);setRange(k,Math.min(+i.max,Math.max(+i.min,S[k]+ +b.dataset.d)))}
+});
+$('#set').addEventListener('input',e=>{const t=e.target;
+  if(t.type==='range')setRange(t.dataset.k,+t.value);
+  if(t.type==='color'){S.colors[+t.dataset.c]=t.value;S.theme='custom';save();$$('[data-k="theme"]').forEach(b=>b.classList.remove('sel'))}
+});
+$('#reset').onclick=()=>{S=DEF();save();renderSet()};
+
+/* ---------- audio & voice ---------- */
+let AC=null,NB=null;
+function ensureAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.2;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f,dur,type,vol,f2){if(!S.sound||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+function hat(vol){if(!S.sound||!AC)return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+.1)}catch(e){}}
+function nz(type,f,dur,vol){if(!S.sound||!AC)return;try{const t=AC.currentTime,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur+.02)}catch(e){}}
+const SFX={pat:()=>{nz('bandpass',1700,.13,.9);tone(240,.08,'sine',.3)},fist:()=>{tone(130,.24,'sine',.9,48);nz('lowpass',500,.12,.6)},chop:()=>{nz('highpass',2600,.12,.6);tone(1400,.05,'square',.08,500)}};
+let VO=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();VO=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null}catch(e){}};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){if(!S.voice||!('speechSynthesis' in window)||!G||G.iv<.9)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(VO)u.voice=VO;u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+const stopVoice=()=>{try{speechSynthesis.cancel()}catch(e){}};
+
+/* ---------- game ---------- */
+let CX=800,JY=720,TOPY=50,LT=130,LX=640,RX=960,LW=300,HK=1,PL=null,PR=null,SIDES=true,BAR=[490,1110];
+function setLayout(){
+  CX=W/2;SIDES=S.sides!==false;
+  if(PORT){
+    const ph=H>=1500?320:250;
+    PL=SIDES?{x:30,y:140,w:(W-90)/2,h:ph}:null;PR=SIDES?{x:30+(W-90)/2+30,y:140,w:(W-90)/2,h:ph}:null;
+    LT=SIDES?140+ph+30:140;LW=(W-100)/2;HK=1.15;JY=H-250;BAR=[280,W-240];
+  }else{
+    LT=130;JY=720;
+    if(SIDES){LW=300;let pw=Math.min(400,(W-640-120)/2);if(pw<240){pw=240;LW=Math.max(250,(W-480-140)/2)}
+      HK=1;const lx0=CX-10-LW,rx1=CX+10+LW;PL={x:lx0-30-pw,y:150,w:pw,h:680};PR={x:rx1+30,y:150,w:pw,h:680}}
+    else{LW=Math.min(520,(W-200)/2);HK=Math.max(1,Math.min(1.28,LW/400));PL=PR=null}
+    BAR=[Math.max(CX-10-LW,290),Math.min(CX+10+LW,W-260)];
+  }
+  LX=CX-10-LW/2;RX=CX+10+LW/2;TOPY=LT-60;
+}
+const STARS=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*.8,r:2+Math.random()*3,p:Math.random()*7}));
+const PRAISE=['好棒！','很好！','讚！','Nice!','Great!','Perfect!','做得好！'];
+let G=null;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const BH=()=>([128,150,175][S.size]||150)*HK, NW=()=>LW-30;
+
+function gen(){
+  const gs=S.gest.length?S.gest:['pat'],out=[];
+  let pool=S.hands===2?['L','R']:S.hands===3?['L','R','L','R','B']:['L','R','B','D','D'];
+  if(gs.length<2)pool=pool.filter(x=>x!=='D');
+  for(let i=0;i<S.count;i++){
+    let tp;
+    if(S.hands===1)tp=i%2?'R':'L';
+    else{let k=0;do tp=pick(pool);while(k++<20&&i>1&&out[i-1].tp===tp&&out[i-2].tp===tp)}
+    const n={tp};
+    if(tp==='D'){n.gl=pick(gs);do n.gr=pick(gs);while(n.gr===n.gl)}else n.g=pick(gs);
+    out.push(n);
+  }
+  return out;
+}
+const phrase=n=>n.tp==='L'?'左手'+NM[n.g]:n.tp==='R'?'右手'+NM[n.g]:n.tp==='B'?'雙手'+NM[n.g]:'左手'+NM[n.gl]+'，右手'+NM[n.gr];
+
+/* ---------- music (synced to beat) ---------- */
+let MG=null;
+const musicOn=()=>AC&&STY[S.style];
+const m2f=m=>440*Math.pow(2,(m-69)/12);
+function o2({t,f,d,type='sine',v=.3,f2,cut,att=.005}){try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;if(cut){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl}n.connect(g).connect(MG);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function n2({t,d,v,type,f}){try{const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(MG);s.start(t);s.stop(t+d+.05)}catch(e){}}
+const KICK=(t,v=1)=>o2({t,f:150,f2:45,d:.28,v:.95*v});
+const SNARE=t=>{n2({t,d:.16,v:.5,type:'bandpass',f:1800});o2({t,f:220,f2:150,d:.1,type:'triangle',v:.25})};
+const HAT=(t,v=.22,d=.05)=>n2({t,d,v,type:'highpass',f:7000});
+const CRASH=t=>n2({t,d:1.4,v:.35,type:'highpass',f:5000});
+const chord=(t,notes,d,type,v,cut)=>notes.forEach(m=>o2({t,f:m2f(m),d,type,v,cut,att:.01}));
+function sy({t,f,d,type='sine',v=.2,att=.005,cut,q=1,fenv,det=0,vib}){try{
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;
+  if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.05)}
+  let n=o;if(cut){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=q;if(fenv){fl.frequency.setValueAtTime(fenv,t);fl.frequency.exponentialRampToValueAtTime(cut,t+d*.6)}else fl.frequency.value=cut;o.connect(fl);n=fl}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  n.connect(g).connect(MG);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const BELL=(t,m,v=.12)=>{if(!m)return;const f=m2f(m);sy({t,f,d:.5,v});sy({t,f:f*2,d:.25,v:v*.35});sy({t,f:f*3.01,d:.12,v:v*.12})};
+const ACC=(t,m,d,v=.07)=>{if(!m)return;const f=m2f(m);[-8,8].forEach(det=>sy({t,f,d,type:'sawtooth',v,att:.03,cut:1700,det,vib:[5.5,f*.008]}))};
+const SAW3=(t,m,d,v=.045)=>{if(!m)return;const f=m2f(m);[-14,0,14].forEach(det=>sy({t,f,d,type:'sawtooth',v,cut:3200,fenv:7000,det}))};
+const CLAP=(t,v=.5)=>[0,.012,.026].forEach((x,j)=>n2({t:t+x,d:j<2?.03:.18,v:v*(j<2?.6:1),type:'bandpass',f:1300}));
+const BRUSH=(t,v=.28)=>n2({t,d:.24,v,type:'lowpass',f:2600});
+const WOOD=(t,v=.12)=>sy({t,f:1250,d:.06,v});
+const STY={
+ pop:{name:'輕快流行',prog:[[48,[60,64,67]],[43,[59,62,67]],[45,[60,64,69]],[41,[60,65,69]]],
+  mel:[72,0,76,79,76,0,72,74, 74,0,71,74,79,0,74,71, 72,0,76,81,79,0,76,72, 77,76,74,72,74,0,0,0],
+  beat(t,b,iv,r,c,i){const h=iv/2,bar=Math.floor(i/4)%4;
+   if(b===0||b===2)KICK(t,.9);if(b===3)KICK(t+h,.55);if(b===1||b===3)CLAP(t);
+   HAT(t,.1,.03);HAT(t+h,.2,.04);
+   sy({t,f:m2f(r),d:h*.85,type:'sawtooth',v:.22,cut:500,fenv:1600});sy({t:t+h,f:m2f(r+12),d:h*.85,type:'sawtooth',v:.18,cut:500,fenv:1600});
+   c.forEach(m=>{sy({t:t+h,f:m2f(m),d:.28,type:'triangle',v:.06});sy({t:t+h,f:m2f(m+12),d:.18,v:.025})});
+   BELL(t,this.mel[bar*8+b*2]);BELL(t+h,this.mel[bar*8+b*2+1],.1);}},
+ old:{name:'懷舊老歌',prog:[[48,[60,64,67]],[45,[60,64,69]],[41,[60,65,69]],[43,[59,62,67]]],
+  mel:[67,64,67,69,72,0,69,67, 69,0,67,64,62,64,67,0, 65,67,69,72,74,72,69,0, 67,69,67,64,62,0,60,0],
+  beat(t,b,iv,r,c,i){const sw=iv*2/3,bar=Math.floor(i/4)%4;
+   if(b===0||b===2){const m=b===0?r:(r+7>55?r-5:r+7);sy({t,f:m2f(m),d:iv*.85,type:'triangle',v:.42});sy({t,f:m2f(m+12),d:.15,v:.08});WOOD(t)}
+   else{BRUSH(t);c.forEach(m=>ACC(t,m,iv*.42,.035))}
+   WOOD(t+sw,.06);
+   ACC(t,this.mel[bar*8+b*2],sw*.95);ACC(t+sw,this.mel[bar*8+b*2+1],(iv-sw)*1.6);}},
+ edm:{name:'電子舞曲',prog:[[45,[57,60,64]],[41,[57,60,65]],[48,[55,60,64]],[43,[55,59,62]]],
+  mel:[81,0,79,81,0,76,0,79, 77,0,76,77,0,72,0,76, 79,0,76,79,0,72,0,74, 74,0,71,74,79,0,76,74],
+  beat(t,b,iv,r,c,i){const h=iv/2,q=iv/4,bar=Math.floor(i/4),ph=bar%8,mb=bar%4;
+   KICK(t,1.15);
+   if(ph===7){for(let j=0;j<4;j++)n2({t:t+j*q,d:.08,v:.15+.1*b+.03*j,type:'bandpass',f:1700})}
+   else if(ph===6){n2({t,d:.1,v:.3,type:'bandpass',f:1700});n2({t:t+h,d:.1,v:.3,type:'bandpass',f:1700})}
+   else if(b===1||b===3)CLAP(t,.6);
+   if(ph>=6)n2({t,d:iv,v:.03+.02*(ph-6)*4+.01*b,type:'highpass',f:1500+b*900});
+   n2({t:t+h,d:.13,v:.28,type:'highpass',f:6500});HAT(t+q,.08,.02);HAT(t+3*q,.08,.02);
+   [q,h,3*q].forEach(x=>sy({t:t+x,f:m2f(r),d:q*.9,type:'sawtooth',v:.26,cut:260,fenv:1400,q:4}));
+   c.forEach(m=>sy({t,f:m2f(m),d:iv*.98,type:'sawtooth',v:.035,att:h*.9,cut:1800}));
+   if(ph<6||b<2){SAW3(t,this.mel[mb*8+b*2],h*.9);SAW3(t+h,this.mel[mb*8+b*2+1],h*.9)}}}
+};
+function schedBeat(k,t){
+  const last=4+G.pv+G.notes.length,P=STY[S.style];if(!P)return;
+  if(k<4){KICK(t,.7);HAT(t,.2);if(k===3)n2({t,d:G.iv,v:.12,type:'highpass',f:3000});return}
+  if(k===last){const c=P.prog[0];KICK(t);CRASH(t);chord(t,c[1],1.8,'triangle',.1);o2({t,f:m2f(c[0]),d:1.8,type:'triangle',v:.35});return}
+  if(k>last)return;
+  const i=k-4,b=i%4,c=P.prog[Math.floor(i/4)%4];
+  P.beat(t,b,G.iv,c[0],c[1],i);
+  if(b===0&&i%16===0&&i>0)CRASH(t);
+}
+function music(now){
+  if(!musicOn())return;
+  if(!MG){MG=AC.createGain();MG.connect(AC.destination)}
+  MG.gain.value=[0,.22,.36,.52][S.mvol]||.36;
+  const last=4+G.pv+G.notes.length;
+  while(G.mk<=last){const tb=G.t0+G.mk*G.iv;if(tb>now+.2)break;if(tb>=now-.03)schedBeat(G.mk,Math.max(AC.currentTime,tb+G.off));G.mk++}
+}
+function startGame(){
+  ensureAudio();stopVoice();setLayout();
+  GS.forEach(g=>{img(g);img(g,true)});
+  const iv=60/S.bpm,seq=gen(),t0=performance.now()/1000+.6,ev=[];
+  for(let k=0;k<4;k++)ev.push({t:t0+k*iv,cd:k});
+  const fs=t0+4*iv,pv=S.preview;
+  for(let k=0;k<pv;k++)ev.push({t:fs+k*iv,tick:1});
+  seq.forEach((n,i)=>{n.t=fs+(pv+i)*iv;ev.push(n)});
+  G={t0,pv,mk:0,off:AC?AC.currentTime-performance.now()/1000:0,fs,iv,ev,notes:seq,ei:0,vi:0,done:0,combo:0,fx:[],lastBeat:-9,flashL:-9,flashR:-9,cd:null,lastT:seq[seq.length-1].t,startAt:t0,paused:false,ended:false};
+  $('#pause').classList.remove('on');$('#end').classList.remove('on');$('#pb').style.display='';
+  show('game');
+}
+function quitGame(){G=null;stopVoice()}
+
+function fireNote(n){
+  G.done++;G.combo++;G.lastBeat=n.t;
+  if(!musicOn()){hat(.2);tone(90,.15,'sine',.35,45)}
+  if(n.tp==='D'){SFX[n.gl]();SFX[n.gr]()}else SFX[n.g]();
+  const c=S.colors,pos=n.tp==='L'?[[LX,c[0]]]:n.tp==='R'?[[RX,c[1]]]:n.tp==='B'?[[CX,c[2]]]:[[LX,c[0]],[RX,c[1]]];
+  pos.forEach(([x,col])=>{
+    G.fx.push({k:'ring',x,y:JY,c:col,t0:n.t,life:.5});
+    if(S.fx)for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,v=200+Math.random()*380;G.fx.push({k:'p',x,y:JY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-250,c:col,t0:n.t,life:.75,g:900})}
+  });
+  if(n.tp!=='R'){G.flashL=n.t;G.gL=n.tp==='D'?n.gl:n.g}if(n.tp!=='L'){G.flashR=n.t;G.gR=n.tp==='D'?n.gr:n.g}
+  G.fx.push({k:'txt',s:pick(PRAISE),x:CX,y:JY-150,t0:n.t,life:.7});
+  if(G.combo%10===0)G.fx.push({k:'big',s:G.combo+' 個連續！',t0:n.t,life:1.2});
+}
+function update(now){
+  music(now);
+  while(G.ei<G.ev.length&&G.ev[G.ei].t<=now){const e=G.ev[G.ei++];
+    if(e.tick){G.lastBeat=e.t;if(!musicOn()){hat(.25);tone(90,.12,'sine',.3,45)}}else if(e.cd!==undefined){G.cd=e;G.lastBeat=e.t;e.cd<3?tone(660,.15,'square',.12):tone(990,.3,'square',.15)}else fireNote(e)}
+  if(!G.ended&&G.ei>=G.ev.length&&now>G.lastT+1.4)endGame(now);
+  G.fx=G.fx.filter(f=>now-f.t0<f.life);
+}
+function endGame(now){
+  G.ended=true;$('#pb').style.display='none';
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.25),i*150));
+  const cs=[...S.colors,'#ffffff','#ff4f8b'];
+  for(let i=0;i<(S.fx?140:0);i++)G.fx.push({k:'cf',x:Math.random()*W,y:-40-Math.random()*300,vx:(Math.random()-.5)*160,vy:120+Math.random()*200,c:pick(cs),t0:now,life:4,g:120,r:Math.random()*6});
+  $('#endT').textContent=pick(['完成！','太厲害了！','好棒喔！']);
+  $('#endP').textContent=`你跟著節奏做了 ${G.notes.length} 個動作`;
+  $('#endS').textContent=`用時 ${Math.round(G.lastT-G.startAt)} 秒｜速度 ${S.bpm} 拍/分｜${S.gest.map(g=>NM[g]).join('、')}`;
+  $('#end').classList.add('on');
+}
+function pause(){if(!G||G.ended||G.paused)return;G.paused=true;G.pauseAt=performance.now()/1000;stopVoice();$('#pause').classList.add('on')}
+function resume(){if(!G||!G.paused)return;ensureAudio();const d=performance.now()/1000-G.pauseAt;G.ev.forEach(e=>e.t+=d);G.lastT+=d;G.lastBeat+=d;G.flashL+=d;G.flashR+=d;G.startAt+=d;G.fs+=d;G.t0+=d;if(AC)G.off=AC.currentTime-performance.now()/1000;G.fx.forEach(f=>f.t0+=d);G.paused=false;$('#pause').classList.remove('on')}
+$('#pb').onclick=pause;$('#resume').onclick=resume;
+$('#again1').onclick=startGame;$('#again2').onclick=startGame;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('keydown',e=>{if(scr!=='game'||!G||G.ended)return;if(e.code==='Space'||e.key==='Escape'||e.key==='p'||e.key==='P'){e.preventDefault();G.paused?resume():pause()}});
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function txt(s,x,y,size,fill,stroke,align){ctx.font=`900 ${size}px ${F}`;ctx.textAlign=align||'center';ctx.textBaseline='middle';if(stroke){ctx.lineWidth=size/7;ctx.lineJoin='round';ctx.strokeStyle=stroke;ctx.strokeText(s,x,y)}ctx.fillStyle=fill;ctx.fillText(s,x,y)}
+function box(cx,cy,w,h,col,icons,label,a,sc){
+  ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.globalAlpha=a;
+  if(S.fx){ctx.shadowColor=col;ctx.shadowBlur=26}
+  ctx.fillStyle=col;rr(-w/2,-h/2,w,h,28);ctx.fill();ctx.shadowBlur=0;
+  ctx.lineWidth=6;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.stroke();
+  const is=h*.92,single=icons.length===1,big=w>350;
+  icons.forEach(([g,m,p])=>{const im=img(g);const ix=single?(S.text?(big?-h*.55:-w/2+h*.52):0):p*(w/2-h*.52);if(im)dimg(im,ix,0,is,m)});
+  if(S.text)txt(label,single?(big?h*.5:h*.52):0,4,single?h*.5:h*.42,lum(col)>.55?INK:'#fff');
+  ctx.restore();
+}
+function drawNote(n,y,a,sc,h){
+  const c=S.colors,w=NW(),ww=RX-LX+w+30;
+  if(n.tp==='L')box(LX,y,w,h,c[0],[[n.g,true,0]],SH[n.g],a,sc);
+  else if(n.tp==='R')box(RX,y,w,h,c[1],[[n.g,false,0]],SH[n.g],a,sc);
+  else if(n.tp==='B')box(CX,y,ww,h,c[2],[[n.g,true,-1],[n.g,false,1]],'雙手'+SH[n.g],a,sc);
+  else{box(LX,y,w,h,c[0],[[n.gl,true,0]],SH[n.gl],a,sc);box(RX,y,w,h,c[1],[[n.gr,false,0]],SH[n.gr],a,sc)}
+}
+function dimg(im,x,y,sz,mir){ctx.save();ctx.translate(x,y);if(mir)ctx.scale(-1,1);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
+function lift(T,nx,fT){
+  if(nx){const d=nx.t-T,fall=Math.min(.32*G.iv,.38);if(d>=0&&d<fall){const q=1-d/fall;return 1-q*q}}
+  const s=T-fT;if(s>=0&&s<.12)return 0;
+  if(s>=.12){const k=Math.min(1,(s-.12)/(.35*G.iv));return 1-(1-k)*(1-k)}
+  return 1;
+}
+function side(left,T){
+  const R=left?PL:PR;if(!R)return;
+  const c=S.colors[left?0:1],vert=R.h>R.w*1.2;
+  let nx=null,soon=null;
+  for(const n of G.notes){if(n.t<T-.15)continue;if(!soon)soon=n;if(n.tp==='B'||n.tp==='D'||n.tp===(left?'L':'R')){nx=n;break}}
+  const act=nx&&soon&&nx===soon;
+  ctx.save();
+  rr(R.x,R.y,R.w,R.h,30);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
+  ctx.lineWidth=5;ctx.strokeStyle=act?c:rgba(c,.3);ctx.stroke();
+  const k=vert?R.w/400:R.h/300,tx=vert?R.x+R.w/2:R.x+R.w*.7;
+  txt(left?'左手':'右手',tx,R.y+(vert?60*k:R.h*.2),(vert?60:48)*k,c);
+  if(!nx){txt('休息',vert?tx:R.x+R.w/2,R.y+R.h*.55,54*k,'rgba(255,255,255,.5)');ctx.restore();return}
+  const g=nx.tp==='D'?(left?nx.gl:nx.gr):nx.g,im=img(g);
+  ctx.globalAlpha=act?1:.3;
+  if(vert){if(im)dimg(im,tx,R.y+R.h*.45,Math.min(R.w*.75,R.h*.45),left);txt(NM[g],tx,R.y+R.h*.79,78*k,'#fff',INK)}
+  else{if(im)dimg(im,R.x+R.w*.29,R.y+R.h*.53,Math.min(R.h*.8,R.w*.52),left);txt(NM[g],tx,R.y+R.h*.54,64*k,'#fff',INK)}
+  ctx.globalAlpha=1;
+  txt(act?'準備！':'等一下',tx,R.y+(vert?R.h*.92:R.h*.85),(vert?40:34)*k,act?c:'rgba(255,255,255,.45)');
+  ctx.restore();
+}
+function draw(T){
+  setLayout();ctx.setTransform(K,0,0,K,0,0);
+  const c=S.colors,p=Math.exp(-Math.max(0,T-G.lastBeat)*5),TM=Math.max(0,T-G.fs);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#21124f');bg.addColorStop(1,'#07051a');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  if(S.fx){
+    ctx.globalCompositeOperation='lighter';
+    [.1,.35,.65,.9].forEach((f,i)=>{const x=f*W,y0=H+30,a=-Math.PI/2+Math.sin(TM*.55+i*1.9)*.45,L=H*1.3,w=.085;ctx.fillStyle=rgba(c[i%3],.06+.09*p);ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x+Math.cos(a-w)*L,y0+Math.sin(a-w)*L);ctx.lineTo(x+Math.cos(a+w)*L,y0+Math.sin(a+w)*L);ctx.fill()});
+    ctx.fillStyle='#fff';STARS.forEach(s=>{ctx.globalAlpha=.2+.25*Math.sin(TM*2+s.p);ctx.fillRect(s.x*W,s.y*H,s.r,s.r)});
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  }
+  // lanes
+  [[LX-LW/2,0,'左手'],[RX-LW/2,1,'右手']].forEach(([x,i,n])=>{const g=ctx.createLinearGradient(0,LT,0,JY+100);g.addColorStop(0,rgba(c[i],0));g.addColorStop(1,rgba(c[i],.22));ctx.fillStyle=g;rr(x,LT,LW,JY+100-LT,24);ctx.fill();ctx.strokeStyle=rgba(c[i],.35);ctx.lineWidth=3;ctx.stroke();txt(n,x+LW/2,JY+142,40,c[i])});
+  const MY=(LT+JY)/2;if(G.combo>=3)txt(String(G.combo),CX,MY,220,'rgba(255,255,255,.07)');
+  // targets + judge line
+  const h=Math.min(BH(),(JY-TOPY)/S.preview*.9),s=1+.05*p;
+  ctx.setLineDash([18,14]);ctx.lineWidth=6;
+  [[LX,0],[RX,1]].forEach(([x,i])=>{ctx.strokeStyle=rgba(c[i],.4+.5*p);rr(x-NW()/2*s,JY-h/2*s,NW()*s,h*s,28);ctx.stroke()});
+  ctx.setLineDash([]);
+  if(S.fx){ctx.shadowColor='#fff';ctx.shadowBlur=24}
+  ctx.fillStyle=`rgba(255,255,255,${.6+.4*p})`;rr(LX-LW/2-20,JY-5,RX-LX+LW+40,10,5);ctx.fill();ctx.shadowBlur=0;
+  // notes
+  const tr=S.preview*G.iv;
+  ctx.save();ctx.beginPath();ctx.rect(0,LT-2,W,H-LT+2);ctx.clip();
+  for(let i=G.notes.length-1;i>=0;i--){const n=G.notes[i],dt=n.t-T;if(dt>tr+.3||dt<-.45)continue;
+    const y=JY-(dt/tr)*(JY-TOPY),a=dt<0?1+dt/.45:Math.min(1,(y-TOPY)/140+.15);if(a<=0)continue;
+    drawNote(n,y,a,dt<0?1-dt*.5:1,h)}
+  ctx.restore();
+  // fx
+  G.fx.forEach(f=>{const dt=T-f.t0,k=dt/f.life;if(dt<0||k>1)return;
+    if(f.k==='ring'){ctx.strokeStyle=rgba(f.c,1-k);ctx.lineWidth=14*(1-k)+2;ctx.beginPath();ctx.arc(f.x,f.y,70+200*k,0,7);ctx.stroke()}
+    else if(f.k==='p'||f.k==='cf'){ctx.fillStyle=rgba(f.c,f.k==='cf'?Math.min(1,(1-k)*3):1-k);const x=f.x+f.vx*dt,y=f.y+f.vy*dt+f.g*dt*dt/2;
+      if(f.k==='p')ctx.fillRect(x-6,y-6,12,12);else{ctx.save();ctx.translate(x,y);ctx.rotate(f.r+dt*5);ctx.fillRect(-9,-5,18,10);ctx.restore()}}
+    else if(f.k==='txt'){ctx.globalAlpha=1-k;txt(f.s,f.x,f.y-90*k,64,'#fff',INK);ctx.globalAlpha=1}
+    else if(f.k==='big'){ctx.globalAlpha=1-k*k;ctx.save();ctx.translate(CX,LT+150);const z=1+.25*Math.max(0,1-k*4);ctx.scale(z,z);txt(f.s,0,0,100,c[2],INK);ctx.restore();ctx.globalAlpha=1}
+  });
+  if(S.sides!==false){side(true,T);side(false,T)}
+  // hud
+  txt('手勢跳舞機',40,55,40,'#fff',null,'left');txt(S.bpm+' 拍/分',40,100,30,'rgba(255,255,255,.65)',null,'left');
+  const bw=BAR[1]-BAR[0];rr(BAR[0],32,bw,24,12);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fill();
+  if(G.done){rr(BAR[0],32,Math.max(24,bw*G.done/G.notes.length),24,12);ctx.fillStyle=c[2];ctx.fill()}
+  txt(`${G.done} / ${G.notes.length}`,(BAR[0]+BAR[1])/2,88,36,'#fff');
+  if(S.fx&&p>.05){ctx.strokeStyle=rgba(c[2],.45*p);ctx.lineWidth=18;ctx.strokeRect(0,0,W,H)}
+  // countdown
+  if(G.cd){const dt=T-G.cd.t,L=G.iv*.95;if(dt>=0&&dt<L){const k=dt/L,last=G.cd.cd===3;ctx.save();ctx.translate(CX,MY);const z=1.5-.5*Math.min(1,k*3);ctx.scale(z,z);ctx.globalAlpha=1-k*k;txt(['3','2','1','開始！'][G.cd.cd],0,0,last?170:240,last?c[2]:'#fff',INK);ctx.restore()}}
+}
+function loop(){requestAnimationFrame(loop);if(!G||scr!=='game')return;const now=performance.now()/1000;if(!G.paused)update(now);draw(G.paused?G.pauseAt:now)}
+
+renderHome();renderLearn();fit();loop();
+}
+</script>
+</body>
+</html>
