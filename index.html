@@ -132,10 +132,51 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 .pair{display:flex;gap:6px}
 .leg small{display:block;font-size:.85em;color:var(--soft);font-weight:500}
 .side{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:24px;font-size:clamp(15px,2.3vmin,20px);line-height:1.55}
-.side .scw{--k:.6}
-.side div{flex:1 1 240px}
+.side .tx{flex:1 1 240px}
+.sdemo{display:flex;gap:6px;align-items:stretch;background:#ffffff0a;border:3px solid #ffffff22;border-radius:18px;padding:10px;flex:none}
+.sp{width:84px;border:3px solid var(--c);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 2px;font-size:14px;font-weight:900;color:var(--c);opacity:.35}
+.sp.on{opacity:1;box-shadow:0 0 14px var(--c)}
+.sp svg{width:50px;height:50px}.sp b{color:#fff;font-size:16px}.sp em{font-style:normal;font-size:12px}
+.sl{width:48px;border-radius:8px;border:2px solid #ffffff22}
+.miniw{display:contents}
+.mtip ol{margin:0;padding-left:1.3em;line-height:1.7}
 .end{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:30px}
-@media (max-width:560px){.leg{grid-template-columns:1fr;gap:6px}.leg>div{margin-bottom:10px}}
+@media (max-width:600px),(max-height:500px){
+ .cards{gap:10px}
+ .card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;column-gap:12px;padding:10px 14px;border-radius:18px}
+ .card .scw{grid-row:1/3}
+ .card h3{align-self:end;white-space:nowrap}
+ .card ol{align-self:start}
+ .card .scw{--k:.5}
+ .card h3{margin:0 0 2px;font-size:24px}
+ .card ol{font-size:14px;line-height:1.45}
+ .tip{margin-top:10px;font-size:14px}
+ .h3{margin:18px 0 6px;font-size:20px}
+ .miniw{display:block;width:144px;height:180px;flex:none}
+ .miniw .mini{transform:scale(.6);transform-origin:0 0;margin:0}
+ .mtip{display:block!important;flex:1 1 150px;align-self:center}
+ .how{gap:10px}
+ .leg{flex-basis:100%;grid-template-columns:auto 1fr;gap:10px 12px;font-size:15px}
+ .leg small{font-size:13px}
+ .nb{height:50px;width:96px;font-size:22px;border-width:3px;border-radius:12px;gap:4px}
+ .nb svg{width:42px;height:42px}
+ .nb.wd{width:196px}
+ .pair{gap:4px}
+ .side{margin-top:14px;font-size:14px}
+ .sdemo{padding:8px}.sp{width:72px}.sl{width:36px}
+ .end{margin-top:18px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 8px}
+ .card .scw{--k:.46}
+ .card h3{margin:6px 0 2px;align-self:center}
+ .card ol{align-self:center}
+ .card ol{text-align:left;font-size:13px}
+ .leg{flex:1 1 300px;grid-template-columns:auto minmax(0,1fr)}
+ .mtip{display:none!important}
+ .how{flex-wrap:nowrap;align-items:center;gap:16px}
+}
 </style>
 <section id="learn" class="scr">
 <div class="top"><h2>動作教學</h2><button class="btn s" data-go="start">開始遊戲</button></div>
@@ -144,7 +185,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 <p class="tip">動作輕輕做就好，不用用力敲桌子喔！</p>
 <div class="h3">畫面怎麼看？</div>
 <div class="how">
-<div class="mini"><div class="ln"></div><div class="ln"></div><div class="jl"></div><div class="fall" id="fallNote"></div><b>碰到發光的線 ➜ 做動作！</b></div>
+<div class="miniw"><div class="mini"><div class="ln"></div><div class="ln"></div><div class="jl"></div><div class="fall" id="fallNote"></div><b>碰到發光的線 ➜ 做動作！</b></div></div>
+<div class="mtip" style="display:none;font-size:16px;font-weight:800"><ol><li>符號從上往下掉</li><li>碰到<span style="color:#ffd166">發光的線</span></li><li>馬上做出動作！</li></ol></div>
 <div class="leg" id="legend"></div>
 </div>
 <div class="side" id="sideTip"></div>
@@ -309,7 +351,7 @@ function renderLearn(){
    `${nb(c[1],[['fist',false]],'拳')}<div>右邊的顏色 ＝ <b style="color:${c[1]}">右手</b>做<small>例如：右手握拳</small></div>`+
    `${nb(c[2],[['chop',true],['chop',false]],'雙手切',true)}<div>橫跨兩邊的長條 ＝ <b style="color:${c[2]}">雙手一起</b>做</div>`+
    `<span class="pair">${nb(c[0],[['pat',true]],'拍')}${nb(c[1],[['chop',false]],'切')}</span><div>左右同時出現不同符號<small>＝ 左右手同時做不同動作（進階）</small></div>`;
-  $('#sideTip').innerHTML=`<div class="scw">${scene('fist')}</div><div>遊戲時，<b>畫面兩旁（直向時在上方）的大手</b>會提醒下一個動作。<br><b style="color:#ffd166">亮起來的那隻手</b>就是下一個要做的！</div>`;
+  $('#sideTip').innerHTML=`<div class="sdemo"><div class="sp on" style="--c:${c[0]}">左手${svg('pat',50,false,true)}<b>拍</b><em>準備！</em></div><div class="sl" style="background:linear-gradient(${c[0]}00,${c[0]}44)"></div><div class="sl" style="background:linear-gradient(${c[1]}00,${c[1]}44)"></div><div class="sp" style="--c:${c[1]}">右手${svg('fist',50)}<b>握拳</b><em>等一下</em></div></div><div class="tx"><b>兩旁的大手示意圖</b>會提醒下一個動作，<b style="color:#ffd166">亮起來的那隻手</b>就是下一個要做的！<br><span style="color:#cfc8f0">手機直向時會在上方；不需要的話，可以在設定中隱藏。</span></div>`;
 }
 
 /* ---------- settings ---------- */
@@ -353,7 +395,11 @@ $('#reset').onclick=()=>{S=DEF();save();renderSet()};
 
 /* ---------- audio & voice ---------- */
 let AC=null,NB=null;
-function ensureAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.2;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume()}catch(e){}}
+let UNL=false;
+function unlockIOS(){if(UNL)return;UNL=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{const a=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');a.setAttribute('playsinline','');a.play().catch(()=>{})}catch(e){}}
+document.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
+function ensureAudio(){unlockIOS();try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.2;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}}
 function tone(f,dur,type,vol,f2){if(!S.sound||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
 function hat(vol){if(!S.sound||!AC)return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+.1)}catch(e){}}
 function nz(type,f,dur,vol){if(!S.sound||!AC)return;try{const t=AC.currentTime,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur+.02)}catch(e){}}
@@ -468,6 +514,8 @@ function schedBeat(k,t){
 }
 function music(now){
   if(!musicOn())return;
+  if(AC.state!=='running'){AC.resume().catch(()=>{});G.offOK=false;return}
+  if(!G.offOK){G.off=AC.currentTime-performance.now()/1000;G.offOK=true}
   if(!MG){MG=AC.createGain();MG.connect(AC.destination)}
   MG.gain.value=[0,.22,.36,.52][S.mvol]||.36;
   const last=4+G.pv+G.notes.length;
